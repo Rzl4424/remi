@@ -502,9 +502,10 @@ function grupos() {
   <label for="gn">Crear grupo (Familia, Amigos…)</label><div class="row"><input id="gn" placeholder="Nombre del grupo"><button id="gc">Crear</button></div>
   ${PRUEBA ? '<label for="pn">Agregar persona de prueba</label><div class="row"><input id="pn" placeholder="Nombre"><button id="pa">Agregar</button></div>' : ''}
   <label for="mn">Cambiar mi nombre</label><div class="row"><input id="mn" value="${esc(persona(S.yo))}"><button id="mg">Cambiar</button></div>
-  <p class="hint" id="gm"></p>${NUBE?.admin ? '<button id="adm" style="width:100%;margin-top:16px">Administrar la app</button>' : ''}
+  <p class="hint" id="gm"></p>${NUBE ? '<button id="atj" style="width:100%;margin-top:16px">Anotar rápido desde el iPhone</button>' : ''}${NUBE?.admin ? '<button id="adm" style="width:100%;margin-top:16px">Administrar la app</button>' : ''}
   <div class="row" style="margin-top:24px"><button id="av">Activar avisos</button>${NUBE ? '<button id="sal">Salir</button>' : ''}<span style="margin-right:auto"></span><button class="p" id="x">Listo</button></div>`);
   const otra = () => { guarda(); pinta(); $('dlg').close(); grupos(); };
+  if ($('atj')) $('atj').onclick = () => NUBE.atajo();
   if ($('adm')) $('adm').onclick = () => NUBE.panel();
   if ($('sal')) $('sal').onclick = () => NUBE.salir();
   $('gc').onclick = async () => { const v = $('gn').value.trim(); if (v && NUBE) { $('gc').disabled = true; if (await NUBE.crearGrupo(v)) otra(); else $('gc').disabled = false; } else if (v) { S.grupos.push({id:'g'+nuevoId(),nombre:v,miembros:[S.yo],codigo:codigo()}); otra(); } };

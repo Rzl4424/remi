@@ -85,7 +85,7 @@ NUBE = {
     try { localStorage.removeItem(AV); } catch {}
     await sb.auth.signOut({ scope:'local' }); location.reload();
   },
-  panel
+  panel, atajo
 };
 
 // ---- pantallas de entrada ----
@@ -165,6 +165,22 @@ async function sigue() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) recarga().catch(() => {}); });
 }
 sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && vivo) location.reload(); });
+
+// ---- Atajo de iPhone: cada quien con su llave, que solo sirve para agregar notas ----
+async function atajo(llave = '') {
+  const r = await sb.rpc('tengo_llave'); if (r.error) return fallo(r.error);
+  const copia = async t => { try { await navigator.clipboard.writeText(t); $('cm').textContent = 'Copiado.'; } catch { $('cm').textContent = 'No se pudo copiar solo. Mantén presionado el texto para copiarlo.'; } };
+  const dir = URL_NUBE+'/functions/v1/anotar';
+  abre(`<h3>Anotar rápido</h3><p class="hint">Con un Atajo en el Centro de control del iPhone anotas sin abrir Remi.</p>
+  ${llave ? `<div class="codigo"><div>Tu llave personal</div><output id="lv" style="font-size:20px;line-height:32px;overflow-wrap:anywhere">${llave.match(/.{1,4}/g).join('-')}</output><div class="s">Cópiala ahora, porque no se vuelve a mostrar. No la compartas. Solo sirve para agregar notas a tu cuenta.</div><div class="bs"><button id="c1">Copiar llave</button><button id="c2">Copiar dirección</button></div><div class="s" id="cm" role="status"></div></div>
+  <h4>Cómo armar el Atajo</h4><ol><li>En la app <b>Atajos</b> toca <b>+</b> y ponle de nombre Remi.</li><li>Agrega <b>Solicitar entrada</b>, de texto: ¿Qué quieres anotar?</li><li>Agrega <b>Lista</b> con: Hoy, Mañana, Ya la escribí, Sin fecha.</li><li>Agrega <b>Seleccionar de la lista</b>: ¿Para cuándo?</li><li>Agrega <b>Obtener contenido de URL</b> y pega la dirección. En método pon <b>POST</b> y en cuerpo <b>JSON</b>, con tres textos: <b>llave</b> (tu llave), <b>texto</b> (la entrada) y <b>cuando</b> (el ítem seleccionado).</li><li>Agrega <b>Mostrar notificación</b> con el contenido de la URL.</li></ol>`
+  : `<p class="hint">${r.data ? 'Ya tienes una llave activa. Si creas otra, la anterior deja de servir.' : 'Primero crea tu llave personal.'}</p><button class="p" id="lc" style="width:100%;margin-top:16px">${r.data ? 'Crear otra llave' : 'Crear mi llave'}</button>${r.data ? '<button id="lq" style="width:100%;margin-top:8px">Quitar la llave</button>' : ''}`}
+  <div class="row" style="margin-top:24px;justify-content:flex-end"><button ${llave?'class="p"':''} id="x">Listo</button></div>`);
+  $('x').onclick = () => $('dlg').close();
+  if (llave) { $('c1').onclick = () => copia(llave); $('c2').onclick = () => copia(dir); return; }
+  $('lc').onclick = async () => { $('lc').disabled = true; const k = await sb.rpc('crear_llave'); if (k.error) { $('dlg').close(); return fallo(k.error); } atajo(k.data); };
+  if ($('lq')) $('lq').onclick = async () => { $('lq').disabled = true; const k = await sb.rpc('quitar_llave'); if (k.error) { $('dlg').close(); return fallo(k.error); } atajo(); };
+}
 
 // ---- panel del administrador ----
 // las acciones delicadas piden otra vez el código si pasaron más de 10 minutos
