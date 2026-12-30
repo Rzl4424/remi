@@ -429,6 +429,7 @@ function camposFecha(c) {
   <div data-f="dia rango"><label for="fh">Hora (opcional)</label>${campoHora(c?.hora)}</div>
   <div data-f="dia rango">${pregConf(!!c && !c.porConfirmar)}</div>`;
 }
+const pregCuenta = si => `<label class="pre cta"><input type="checkbox" id="cr" ${si?'checked':''}><span><b>Recordarme toda la semana antes</b><span class="no">Solo un día antes y el mero día</span><span class="ya">Cada día te dice cuántos días faltan</span></span></label>`;
 const pregConf = ok => `<label class="pre"><input type="checkbox" id="fc" ${ok?'checked':''}><span><b>¿Todo está confirmado?</b><span class="no">Se guarda como previsto</span><span class="ya">Confirmado</span></span></label>`;
 let EC;
 function activaFecha(c) {
@@ -457,6 +458,7 @@ function editaNota(n) {
   abre(`<h3>Editar nota</h3><label for="et">Nota</label><input id="et" value="${esc(n.titulo)}">
   <label for="ed">Detalles (opcional)</label><textarea id="ed" rows="3">${esc(n.detalle)}</textarea>
   ${camposFecha(n.cuando)}
+  <div data-f="dia rango principios mediados finales mes ano">${pregCuenta(n.cuenta)}</div>
   ${mia ? `<label for="ee">Dónde</label><select id="ee"><option value="yo">Solo yo (y quien elija)</option>${misGrupos().map(g=>`<option value="${g.id}" ${g.id===n.espacio?'selected':''}>${esc(g.nombre)}</option>`).join('')}</select>
   <div id="quien">${conocidos().length?'<label>Que también la vea</label>':''}${conocidos().map(p=>`<label class="ck"><input type="checkbox" value="${p.id}" ${n.con.includes(p.id)?'checked':''}>${esc(p.nombre)}</label>`).join('')}<div id="ecod"></div></div>`:''}
   <div class="row" style="margin-top:24px;flex-wrap:wrap">${mia?botonBorrar('del','Borrar'):grupo(n.espacio)?'':'<button id="dejar">Dejar de verla</button>'}<span style="margin-right:auto"></span><button id="x">Cancelar</button><button class="p" id="ok">Guardar</button>${mia?ayudaBorrar.replace('el botón','Borrar'):''}</div>`);
@@ -469,7 +471,7 @@ function editaNota(n) {
     if (['dia','rango'].includes($('fp').value) && leeHora($('fh').value) === undefined) return horaMal();
     const c = leeFecha();
     if (JSON.stringify(c) !== JSON.stringify(n.cuando)) n.avisado = '';
-    Object.assign(n, { titulo:$('et').value.trim() || n.titulo, detalle:$('ed').value, cuando:c });
+    Object.assign(n, { titulo:$('et').value.trim() || n.titulo, detalle:$('ed').value, cuando:c, cuenta:!!c && $('cr').checked });
     if (mia) { n.espacio = $('ee').value; const antes = n.con; n.con = n.espacio === 'yo' ? [...$('quien').querySelectorAll('input:checked')].map(i=>i.value) : [];
       // si quitas a alguien, el código viejo deja de servir para que no vuelva a entrar
       if (n.espacio !== 'yo' || antes.some(p => !n.con.includes(p))) delete n.cod; }
@@ -530,6 +532,7 @@ function grupos() {
   if (PRUEBA) $('pa').onclick = () => { const v = $('pn').value.trim(); if (v) { S.personas.push({id:'p'+nuevoId(),nombre:v}); otra(); } };
   $('mg').onclick = () => { const v = $('mn').value.trim(); if (v) { S.personas.find(p=>p.id===S.yo).nombre = v; otra(); } };
   $('av').onclick = async () => {
+    if (NUBE) return NUBE.avisos(t => { if ($('gm')) $('gm').textContent = t; });
     let r = 'no';
     try { r = await Notification.requestPermission(); } catch {}
     $('gm').textContent = r === 'granted' ? 'Avisos activados en este equipo.' : 'Aquí no se permiten avisos del sistema; verás el aviso dentro de la app.';
@@ -553,7 +556,7 @@ function avisa() {
     n.avisado = (n.avisado||'') + marca + ';'; hubo = true;
     const msg = esAprox(c) ? `${n.titulo}: ${fechaLarga(c)}. ¿Ya tienes fecha exacta?` : c.porConfirmar ? `${n.titulo}, ${fechaLarga(c)}. Es previsto, ¿ya está confirmado?` : `${n.titulo}, ${fechaLarga(c)}`;
     toast(msg, 'Ver', () => editaNota(n));
-    try { if (Notification.permission === 'granted') new Notification('Recordatorio', {body:msg}); } catch {}
+    try { if (!NUBE && Notification.permission === 'granted') new Notification('Recordatorio', {body:msg}); } catch {}
   }
   if (hubo) { guarda(); sonido(); }
 }
@@ -576,7 +579,7 @@ let W;
 const IDEAS = ['Reunión','Tarea','Comprar','Pagar','Llamar','Cumpleaños','Cita'];
 const boton = (v, t, c='') => `<button type="button" data-v="${v}" class="${c}">${esc(t)}</button>`;
 function nueva() {
-  W = { titulo:'', espacio: grupo(tab) ? tab : 'yo', con:[], cuando:null, ok:false, inv:false, rg:{a:null,b:null}, fr:Math.floor(Math.random()*4), pasos:['que'] };
+  W = { titulo:'', espacio: grupo(tab) ? tab : 'yo', con:[], cuando:null, ok:false, inv:false, cuenta:false, rg:{a:null,b:null}, fr:Math.floor(Math.random()*4), pasos:['que'] };
   abre(''); paso();
 }
 function sig(p) { W.pasos.push(p); paso(); }
@@ -632,13 +635,13 @@ function paso() {
     h = `<div class="g3">${[y,y+1,y+2].map(a=>tile(a,`<i>${barraBoton('ano')}</i>`,a,'mor')).join('')}</div>`;
   } else if (p === 'dia' || p === 'rango') {
     t = p === 'dia' ? '¿Qué día?' : !W.rg.a ? '¿Desde qué día?' : !W.rg.b ? '¿Hasta qué día?' : '¿Estos días?';
-    h = `<div id="wcal"></div>${p==='rango'?(W.rg.b ? pregConf(W.ok) : ''):''}`;
+    h = `<div id="wcal"></div>${p==='rango'?(W.rg.b ? pregConf(W.ok)+pregCuenta(W.cuenta) : ''):''}`;
     listo = p === 'rango' && !!W.rg.b;
   } else {
     t = pregHora();
     h = `${campoHora()}
     <div class="g3" style="margin-top:8px">${['09:00','10:00','12:00','14:00','17:00','19:00'].map(x=>boton(x,hora12(x).replace(':00',''))).join('')}</div>
-    ${pregConf(W.ok)}`;
+    ${pregConf(W.ok)}${W.cuando.desde > iso(suma(hoyD(),1)) ? pregCuenta(W.cuenta) : ''}`;
     listo = true;
   }
   const atras = W.pasos.length > 1;
@@ -646,6 +649,7 @@ function paso() {
     <div class="pie"><button type="button" class="lig" id="wa">${atras?'Atrás':'Cancelar'}</button>${p==='cuando'?boton('nada','Guardar sin fecha'):''}${listo?`<button class="p" id="wok">${p==='hora'?'Guardar sin hora':p==='personas'?'Listo':p==='rango'?'Guardar':'Siguiente'}</button>`:''}</div></form>`;
   if (p === 'que') $('wt').focus();
   if ($('fc')) $('fc').onchange = () => W.ok = $('fc').checked;
+  if ($('cr')) $('cr').onchange = () => W.cuenta = $('cr').checked;
   if (p === 'dia') { const e = { a:null, b:null }; calendario($('wcal'), e, { alElegir: () => despuesDeFecha({desde:e.a,hasta:e.a,prec:'dia',hora:null,porConfirmar:false}) }); }
   if (p === 'rango') calendario($('wcal'), W.rg, { rango:true, alElegir: () => paso() });
   if (p === 'hora') {
@@ -698,7 +702,7 @@ function siguiente(p) {
   }
 }
 function guardaNueva() {
-  const n = { id:nuevoId(), titulo:W.titulo, detalle:'', cuando:W.cuando && {...W.cuando}, dueno:S.yo, espacio:W.espacio, con:W.con, hecho:false, avisado:'' };
+  const n = { id:nuevoId(), titulo:W.titulo, detalle:'', cuando:W.cuando && {...W.cuando}, dueno:S.yo, espacio:W.espacio, con:W.con, cuenta:!!W.cuando && W.cuenta, hecho:false, avisado:'' };
   if (W.inv && !NUBE) n.cod = codigo();
   S.notas.push(n); guarda(); $('dlg').close();
   if (q) { q = $('q').value = ''; moverBuscador($('barra').firstElementChild, false); }

@@ -90,6 +90,7 @@ header select{width:auto;max-width:136px;border-radius:24px;font-weight:600;text
 .pre b{display:block}
 .pre span span{color:var(--prev);font-weight:600}
 .pre input:checked~span span{color:var(--si)}
+.pre.cta span span{color:var(--sub)}.pre.cta input:checked~span span{color:var(--azul)}.pre.cta input{accent-color:var(--azul)}
 .pre .no{display:inline}.pre .ya{display:none}
 .pre input:checked~span .no{display:none}.pre input:checked~span .ya{display:inline}
 .n .b{flex:1;min-width:0;overflow-wrap:anywhere;cursor:pointer;border-radius:8px}
@@ -147,6 +148,8 @@ label.ck input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--
 .row{display:flex;gap:8px;align-items:center}
 .gr{background:var(--pan);border-radius:24px;padding:16px;margin-bottom:8px;overflow-wrap:anywhere}
 dialog ol{padding-left:32px;display:flex;flex-direction:column;gap:8px}
+#ava{margin-top:16px;background:var(--pan);border-radius:24px;padding:16px}
+#ava button{width:100%;margin-top:12px}
 .gr button{background:#574c79}
 .hint{color:var(--sub);margin-top:8px;padding:0 8px}
 #toast{position:fixed;left:16px;right:16px;bottom:88px;max-width:528px;margin:0 auto;display:flex;flex-direction:column;gap:8px;z-index:9}
@@ -170,6 +173,7 @@ dialog ol{padding-left:32px;display:flex;flex-direction:column;gap:8px}
 <div class="izq">
 <header><h1 id="fecha"></h1><button class="red" id="ajustes" aria-label="Grupos"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-4 3-6 6.5-6s5.9 2 6.5 6M16 5.200a3.300 3.300 0 0 1 0 5.800M18 14.500c2 .8 3.200 2.600 3.500 5.500"/></svg></button></header>
 <div class="toolbar" id="barra"></div>
+<div id="ava" hidden></div>
 <div id="hoy"></div>
 <button class="p" id="add">Anotar</button>
 </div>

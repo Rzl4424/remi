@@ -8,10 +8,10 @@ const sb = supabase.createClient(URL_NUBE, LLAVE, { auth: { detectSessionInUrl: 
 let foto = new Map(), fila_ = Promise.resolve(), pend = 0, vivo = false, miNombre = '';
 const AV = 'notas:avisado';
 const leeAv = () => { try { return JSON.parse(localStorage.getItem(AV)) || {}; } catch { return {}; } };
-const CAMPOS = ['titulo','detalle','desde','hasta','hora','prec','por_confirmar','hecho','grupo_id'];
-const aFila = n => ({ titulo:n.titulo.slice(0,300), detalle:n.detalle.slice(0,5000), desde:n.cuando?.desde ?? null, hasta:n.cuando?.hasta ?? null, hora:n.cuando?.hora ?? null, prec:n.cuando?.prec ?? null, por_confirmar:!!n.cuando?.porConfirmar, hecho:n.hecho, grupo_id:n.espacio === 'yo' ? null : n.espacio });
+const CAMPOS = ['titulo','detalle','desde','hasta','hora','prec','por_confirmar','hecho','grupo_id','cuenta_regresiva'];
+const aFila = n => ({ titulo:n.titulo.slice(0,300), detalle:n.detalle.slice(0,5000), desde:n.cuando?.desde ?? null, hasta:n.cuando?.hasta ?? null, hora:n.cuando?.hora ?? null, prec:n.cuando?.prec ?? null, por_confirmar:!!n.cuando?.porConfirmar, hecho:n.hecho, grupo_id:n.espacio === 'yo' ? null : n.espacio, cuenta_regresiva:!!n.cuenta });
 const retrato = n => ({ f:aFila(n), con:[...n.con], dueno:n.dueno });
-const deFila = (r, con, cod, av) => ({ id:r.id, titulo:r.titulo, detalle:r.detalle, cuando:r.prec ? { desde:r.desde, hasta:r.hasta, prec:r.prec, hora:r.hora ? r.hora.slice(0,5) : null, porConfirmar:r.por_confirmar } : null, dueno:r.dueno, espacio:r.grupo_id || 'yo', con, hecho:r.hecho, avisado:av || '', ...(cod ? { cod } : {}) });
+const deFila = (r, con, cod, av) => ({ id:r.id, titulo:r.titulo, detalle:r.detalle, cuando:r.prec ? { desde:r.desde, hasta:r.hasta, prec:r.prec, hora:r.hora ? r.hora.slice(0,5) : null, porConfirmar:r.por_confirmar } : null, dueno:r.dueno, espacio:r.grupo_id || 'yo', con, hecho:r.hecho, cuenta:r.cuenta_regresiva, avisado:av || '', ...(cod ? { cod } : {}) });
 const ok = r => { if (r.error) throw r.error; return r.data; };
 
 async function todas(tabla, cols, orden) {
@@ -82,10 +82,11 @@ NUBE = {
   },
   async salir() {
     await fila_;
+    try { const s = await (await navigator.serviceWorker.getRegistration())?.pushManager?.getSubscription(); if (s) { await sb.rpc('desuscribir', { endpoint:s.endpoint }); await s.unsubscribe(); } } catch {}
     try { localStorage.removeItem(AV); } catch {}
     await sb.auth.signOut({ scope:'local' }); location.reload();
   },
-  panel, atajo
+  panel, atajo, avisos
 };
 
 // ---- pantallas de entrada ----
@@ -161,6 +162,9 @@ async function sigue() {
   await recarga(true);
   $('puerta').hidden = true; $('puerta').innerHTML = ''; document.querySelector('.wrap').hidden = false;
   arranca();
+  ofreceAvisos();
+  const deAviso = new URLSearchParams(location.search).get('nota');
+  if (deAviso) { history.replaceState(null, '', location.pathname); abreNota(deAviso); }
   // desde el acceso directo “Anotar” del ícono
   if (new URLSearchParams(location.search).has('anotar')) { history.replaceState(null, '', location.pathname); nueva(); }
   setInterval(() => { if (!document.hidden) recarga().catch(() => {}); }, 20000);
@@ -183,6 +187,38 @@ async function atajo(llave = '') {
   $('lc').onclick = async () => { $('lc').disabled = true; const k = await sb.rpc('crear_llave'); if (k.error) { $('dlg').close(); return fallo(k.error); } atajo(k.data); };
   if ($('lq')) $('lq').onclick = async () => { $('lq').disabled = true; const k = await sb.rpc('quitar_llave'); if (k.error) { $('dlg').close(); return fallo(k.error); } atajo(); };
 }
+
+// ---- avisos con la app cerrada ----
+const esIphone = () => /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const puedeAvisar = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const aBytes = t => Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
+async function suscribe() {
+  const reg = await navigator.serviceWorker.ready, llave = ok(await sb.rpc('llave_avisos'));
+  let s = await reg.pushManager.getSubscription();
+  const igual = s?.options?.applicationServerKey && btoa(String.fromCharCode(...new Uint8Array(s.options.applicationServerKey))) === btoa(String.fromCharCode(...aBytes(llave)));
+  if (s && !igual) { await s.unsubscribe(); s = null; }
+  s ||= await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:aBytes(llave) });
+  const j = s.toJSON(); ok(await sb.rpc('suscribir', { endpoint:j.endpoint, p256dh:j.keys.p256dh, auth:j.keys.auth }));
+}
+async function avisos(di) {
+  if (!puedeAvisar()) return di(esIphone() ? 'En iPhone primero agrega Remi a tu pantalla de inicio (Compartir, Agregar a inicio) y ábrela desde ese ícono.' : 'Este navegador no permite avisos. Prueba con Chrome.');
+  if (Notification.permission === 'denied') return di('Los avisos están bloqueados. Permítelos en los ajustes de tu equipo para Remi y vuelve a intentar.');
+  if (await Notification.requestPermission() !== 'granted') return di('Sin tu permiso Remi no puede avisarte.');
+  di('Activando…');
+  try { await suscribe(); ok(await sb.rpc('probar_aviso')); $('ava').hidden = true; di('Listo. En un minuto te llega un aviso de prueba; cierra Remi para comprobarlo.'); }
+  catch (e) { console.error(e?.code || e?.name || e?.message); di('No se pudieron activar. Checa tu internet e intenta otra vez.'); }
+}
+// si ya había permiso, renueva este equipo; si no, lo ofrece en el inicio
+function ofreceAvisos() {
+  if (puedeAvisar() && Notification.permission === 'granted') return suscribe().catch(e => console.error(e?.code || e?.name));
+  $('ava').hidden = false;
+  $('ava').innerHTML = '<div role="status" id="avt">Activa los avisos para que Remi te recuerde aunque esté cerrada.</div><button id="avb">Activar avisos</button>';
+  $('avb').onclick = () => avisos(t => { if ($('avt')) $('avt').textContent = t; if ($('ava').hidden) toast(t, 'Va', () => {}); });
+}
+function abreNota(id) {
+  recarga().catch(() => {}).then(() => { const n = S.notas.find(n => n.id === id); if (n && !$('dlg').open) editaNota(n); });
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (vivo && e.data?.nota) abreNota(e.data.nota); });
 
 // ---- panel del administrador ----
 // las acciones delicadas piden otra vez el código si pasaron más de 10 minutos
