@@ -1,5 +1,5 @@
 // Guarda la app (no las notas) para que abra rápido. Siempre busca primero la versión nueva.
-const C = 'remi-003352c474', L = ['./', 'app.js', 'nube.js', 'supabase.js', 'manifest.webmanifest', 'icono-192.png'];
+const C = 'remi-52a9813d83', L = ['./', 'app.js', 'nube.js', 'supabase.js', 'manifest.webmanifest', 'icono-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(L))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('remi-') && x !== C).map(x => caches.delete(x)))).then(() => clients.claim())));
 self.addEventListener('fetch', e => {

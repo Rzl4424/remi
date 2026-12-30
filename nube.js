@@ -161,6 +161,8 @@ async function sigue() {
   await recarga(true);
   $('puerta').hidden = true; $('puerta').innerHTML = ''; document.querySelector('.wrap').hidden = false;
   arranca();
+  // desde el acceso directo “Anotar” del ícono
+  if (new URLSearchParams(location.search).has('anotar')) { history.replaceState(null, '', location.pathname); nueva(); }
   setInterval(() => { if (!document.hidden) recarga().catch(() => {}); }, 20000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) recarga().catch(() => {}); });
 }
