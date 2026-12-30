@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Remi (copia de prueba)</title>
+<meta name="theme-color" content="#262038">
+<style>
+@font-face{font-family:Figtree;src:url(data:font/woff2;base64,/*FUENTE*/) format("woff2");font-weight:300 900;font-display:swap}
+:root{color-scheme:dark;--bg:#262038;--pan:#3b3354;--ink:#f4f1fc;--sub:#c3bbd8;--osc:#201a36;--hoy:#ffc47a;--azul:#9ad8f5;--mor:#c9b8ff;--mor2:#a48fe6;--mal:#ff9d92;--si:#6fe3a0;--prev:#ffe066;--ic:#b4afc2;--icbg:#262038}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:400 16px/24px Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:48px;border:0;border-radius:24px;background:var(--pan);font-weight:600;padding:0 16px}
+button.p{background:var(--ink);color:var(--bg);font-weight:700}
+button.lig{background:transparent;padding:0 8px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+input,select,textarea{background:var(--pan);border:0;border-radius:16px;padding:12px 16px;width:100%;min-width:0;min-height:48px}
+select{appearance:none;padding-right:40px;background:var(--pan) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23f4f1fc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 16px center}
+input::placeholder{color:var(--sub)}
+.wrap{max-width:560px;margin:0 auto;padding:24px 16px 104px}
+header{display:flex;align-items:center;gap:8px;min-height:48px;padding-left:8px}
+h1{flex:1;font-size:32px;line-height:40px;font-weight:700}
+header select{width:auto;max-width:136px;border-radius:24px;font-weight:600;text-overflow:ellipsis}
+.red{width:48px;flex:none;padding:0;display:flex;align-items:center;justify-content:center}
+#hoy{margin-top:24px;background:var(--hoy);color:var(--osc);border-radius:32px;padding:24px;display:flex;flex-direction:column;gap:16px}
+#hoy .top{display:flex;justify-content:space-between;font-size:32px;line-height:40px;font-weight:700}
+#hoy .top b{font-size:40px}
+#hoy h2{font-size:32px;line-height:40px}
+#hoy .s{color:#4a3410}
+#hoy .hr{font-size:24px;line-height:32px;font-weight:700;color:var(--osc)}
+#hoy :focus-visible{outline-color:var(--osc)}
+#lista section{margin-top:24px;padding:0 8px;display:flex;flex-direction:column;gap:16px}
+#lista h2{font-size:16px;line-height:24px;font-weight:700}
+.n{display:flex;align-items:center;gap:16px;min-height:56px}
+.n .k{width:56px;height:56px;flex:none;border-radius:50%;background:var(--bg);border:2px solid transparent;padding:0;display:flex;align-items:center;justify-content:center;align-self:flex-start}
+.n .conf{border-color:var(--si);box-shadow:0 0 14px 1px rgb(111 227 160/.6),inset 0 0 10px rgb(111 227 160/.35)}
+.n .prev{border:2px dashed var(--prev);box-shadow:0 0 14px 1px rgb(255 224 102/.55),inset 0 0 10px rgb(255 224 102/.3)}
+#hoy .n{gap:20px}
+#hoy .conf{box-shadow:0 0 0 4px var(--bg),0 0 10px 6px rgb(47 158 98/.7),inset 0 0 14px rgb(111 227 160/.6)}
+#hoy .prev{box-shadow:0 0 0 4px var(--bg),0 0 10px 6px rgb(255 240 130/.9),inset 0 0 14px rgb(255 224 102/.55)}
+.hold{position:relative;overflow:hidden;color:var(--mal);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;transition:transform .12s}
+.hold.on{transform:scale(.97)}
+.hold .fill{position:absolute;inset:0;background:var(--mal);opacity:.4;transform:scaleX(0);transform-origin:left;pointer-events:none}
+.hold .txt{position:relative}
+.hold-ayuda{flex:1 1 100%;color:var(--sub);padding:0 8px}
+.hold-ayuda.ojo{color:var(--mal);font-weight:600}
+.limp{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.toolbar{display:flex;align-items:center;gap:8px;margin-top:16px}
+#filtro{width:auto;flex:none;max-width:136px;border-radius:24px;font-weight:600;text-overflow:ellipsis}
+.buscar{--lado:48px;position:relative;flex:0 0 var(--lado);width:var(--lado);height:var(--lado)}
+.buscar.abierto{flex:1 1 0;width:auto;min-width:0}
+.buscar-in{position:absolute;left:0;top:0;z-index:2;display:flex;align-items:center;width:100%;height:100%;overflow:hidden;border-radius:24px;background:var(--pan);will-change:width}
+.buscar-in:focus-within{box-shadow:inset 0 0 0 2px var(--mor)}
+.buscar .lupa{flex:0 0 var(--lado);height:100%;min-height:0;display:grid;place-items:center;padding:0;background:none;color:var(--ink)}
+.buscar .lupa:focus-visible{outline:none}
+.buscar .lupa[data-busca="cerrar"]{color:var(--sub)}
+.buscar input{flex:1 1 0;width:0;min-width:0;height:100%;min-height:0;padding:0 2px;outline:0;background:none;opacity:0;transition:opacity .35s ease .15s;appearance:none;-webkit-appearance:none}
+.buscar input::placeholder{text-overflow:ellipsis}
+.buscar input::-webkit-search-cancel-button{display:none}
+.buscar.abierto input{opacity:1}
+.buscar:not(.abierto) input,.buscar:not(.abierto) .lupa[data-busca="cerrar"]{visibility:hidden}
+.nada{margin-top:24px;padding:0 8px;color:var(--sub);overflow-wrap:anywhere}
+.mk{width:48px;flex:none;margin:0 -8px 0 -4px;padding:0;background:transparent;display:grid;place-items:center}
+.mk i{width:32px;height:32px;border-radius:50%;border:2px solid var(--ic);display:grid;place-items:center;transition:background .15s,transform .12s}
+.mk svg{opacity:.35}
+.mk:hover svg{opacity:.8}
+.mk:active i{transform:scale(.88)}
+.mk[aria-pressed=true] i{background:var(--si);border-color:var(--si);color:var(--osc)}
+.mk[aria-pressed=true] svg{opacity:1}
+#hoy .mk i{border-color:var(--osc)}
+#hoy .mk svg{opacity:.5}
+.apx{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px}
+.apx svg{flex:none}
+.codigo{background:var(--pan);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.codigo output{font-size:32px;line-height:40px;font-weight:700;letter-spacing:.04em;user-select:all;-webkit-user-select:all}
+.codigo button{background:#574c79}
+.codigo .bs{display:flex;flex-wrap:wrap;gap:8px}
+.pre{display:flex;align-items:center;gap:16px;background:var(--pan);color:var(--ink);border-radius:24px;padding:12px 16px;min-height:72px;margin:16px 0 0;cursor:pointer}
+.pre input{width:32px;height:32px;min-height:0;flex:none;padding:0;accent-color:var(--si)}
+.pre b{display:block}
+.pre span span{color:var(--prev);font-weight:600}
+.pre input:checked~span span{color:var(--si)}
+.pre .no{display:inline}.pre .ya{display:none}
+.pre input:checked~span .no{display:none}.pre input:checked~span .ya{display:inline}
+.n .b{flex:1;min-width:0;overflow-wrap:anywhere;cursor:pointer;border-radius:8px}
+.t{font-size:20px;line-height:24px;font-weight:600}
+.s{color:var(--sub)}
+.n.done .t{text-decoration:line-through;color:var(--sub);font-weight:500}
+.mes{width:72px;flex:none;text-align:center;font-weight:700;color:var(--mor)}
+.mes svg{display:block;margin-top:8px}
+.ico{display:block;flex:none;fill:none;stroke:var(--ic);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ico .f{fill:var(--ic);fill-opacity:.18}.ico .z{fill:var(--icbg)}
+.borrar{color:var(--mal);align-self:flex-start}
+#add{position:fixed;z-index:5;left:16px;right:16px;bottom:16px;max-width:528px;margin:0 auto;min-height:56px;border-radius:28px;font-size:20px;box-shadow:0 0 0 16px var(--bg)}
+.prueba{margin-top:40px;padding:16px;border-radius:24px;border:2px dashed var(--pan);color:var(--sub)}
+.prueba select{margin-top:8px;color:var(--ink)}
+dialog{color:var(--ink);background:var(--bg);border:0;padding:24px 16px 16px;width:100vw;max-width:none;height:100dvh;max-height:none}
+dialog::backdrop{background:#120d20cc}
+dialog h3{font-size:32px;line-height:40px;font-weight:700;margin-bottom:24px;padding:0 8px}
+dialog h4{font-size:16px;line-height:24px;font-weight:700;color:var(--mor);margin:24px 0 8px;padding:0 8px}
+.paso{color:var(--sub);padding:0 8px;overflow-wrap:anywhere}
+#wf{min-height:100%;display:flex;flex-direction:column}
+.pie{margin-top:auto;padding-top:24px;display:flex;justify-content:space-between;gap:8px}
+.g3 button:not(.o){min-height:56px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.o{height:88px;border-radius:24px;line-height:24px;color:var(--osc);padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.o b{font-size:32px;line-height:32px;font-weight:700}
+.o i{height:32px;display:flex;align-items:center}
+.nar{background:var(--hoy)}.azu{background:var(--azul)}.mor{background:var(--mor)}
+.lin{display:flex;flex-direction:column;gap:8px}
+.lin button{min-height:64px;text-align:left;display:flex;align-items:center;gap:16px;border-radius:24px;--icbg:#3b3354}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.chips button{display:flex;align-items:center;gap:8px;--icbg:#3b3354;max-width:100%}
+label{display:block;color:var(--sub);margin:16px 0 8px;padding:0 8px}
+label.ck{display:flex;gap:16px;align-items:center;color:var(--ink);min-height:48px;margin:8px 0}
+label.ck input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--mor)}
+.chips .cam{display:flex;align-items:center;justify-content:center;width:24px;height:24px;margin-right:-4px;border-radius:50%;background:#574c79}
+.lin .si{margin-left:auto}
+.lin [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--mor)}
+.cal{background:var(--pan);border-radius:32px;padding:16px 8px}
+.cal .cab{display:flex;align-items:center;justify-content:space-between;font-size:20px;font-weight:700}
+.cal .cab button{width:48px;padding:0;background:#574c79;display:flex;align-items:center;justify-content:center}
+.cal .cab button:disabled{opacity:.3;cursor:default}
+.cal .dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center;margin-top:8px}
+.cal .dias span{color:var(--sub);line-height:32px}
+.cal .dias button{width:100%;min-height:48px;padding:0;background:transparent;font-size:20px;border-radius:16px}
+.cal .dias button:disabled{color:#8a80a6;font-weight:400;cursor:default}
+.cal .dias .es{box-shadow:inset 0 0 0 3px var(--hoy)}
+.cal .dias .en{background:#574c79;border-radius:0}
+.cal .dias .sel{background:var(--azul);color:var(--osc)}
+.hh{display:flex;gap:8px}
+.hh input{font-size:32px;line-height:40px;font-weight:700;min-height:64px;border-radius:24px}
+.hh input::placeholder{font-weight:400;opacity:.7}
+.hh button{min-height:64px;min-width:64px;padding:0}
+.hh [aria-pressed=true]{background:var(--azul);color:var(--osc)}
+.err{color:var(--mal);padding:0 8px;min-height:24px;margin-top:8px}
+.row{display:flex;gap:8px;align-items:center}
+.gr{background:var(--pan);border-radius:24px;padding:16px;margin-bottom:8px;overflow-wrap:anywhere}
+.gr button{background:#574c79}
+.hint{color:var(--sub);margin-top:8px;padding:0 8px}
+#toast{position:fixed;left:16px;right:16px;bottom:88px;max-width:528px;margin:0 auto;display:flex;flex-direction:column;gap:8px;z-index:9}
+#toast div{background:var(--ink);color:var(--bg);border-radius:24px;padding:8px 8px 8px 24px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+#toast .elim{background:#f8dcdc;color:#a3162a;font-weight:700;min-height:64px;padding:8px 24px;justify-content:center;text-align:center}
+#toast span{min-width:0;overflow-wrap:anywhere}
+#toast button{background:#dcd5ee;color:var(--bg);min-height:48px}
+@media(min-width:600px){dialog{width:440px;height:fit-content;min-height:560px;max-height:92vh;margin:auto;border-radius:32px;padding:24px;box-shadow:0 0 0 2px var(--pan)}#wf{min-height:512px}}
+@media(min-width:960px){.wrap{max-width:1040px;padding:40px 32px;display:grid;grid-template-columns:416px minmax(0,1fr);gap:0 64px;align-items:start}.izq{position:sticky;top:40px}#add{position:static;width:100%;max-width:none;margin-top:24px;box-shadow:none}#lista section:first-child{margin-top:12px}#toast{bottom:24px}}
+</style></head><body>
+<div class="wrap">
+<div class="izq">
+<header><h1 id="fecha"></h1><button class="red" id="ajustes" aria-label="Grupos"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-4 3-6 6.5-6s5.9 2 6.5 6M16 5.200a3.300 3.300 0 0 1 0 5.800M18 14.500c2 .8 3.200 2.600 3.500 5.500"/></svg></button></header>
+<div class="toolbar" id="barra"></div>
+<div id="hoy"></div>
+<button class="p" id="add">Anotar</button>
+</div>
+<div><main id="lista"></main>
+<div class="prueba">Copia de prueba: todo se guarda solo en este equipo. Cambia aquí para probar qué ve cada persona.<select id="yo" aria-label="Ver como"></select></div></div>
+</div>
+<dialog id="dlg" aria-label="Nota"></dialog>
+<div id="toast" role="status"></div>
+<script>/*PARSER*/</script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PRUEBA = true; // la versión real se arma con build.py y usa nube.js
+let NUBE = null;
+const KEY = 'notasPRUEBA:v1';
+const nuevoId = () => crypto.randomUUID();
+// 8 letras y números sin los que se confunden (0 y O, 1 e I)
+const ALF = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+const codigo = () => [...crypto.getRandomValues(new Uint8Array(8))].map(x => ALF[x & 31]).join('');
+const verCod = c => c.length === 8 ? c.slice(0,4)+'-'+c.slice(4) : c;
+const limpiaCod = t => t.toUpperCase().replace(/[^A-Z0-9]/g,'');
+const hoyD = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+
+function inicial() {
+  const n = (t, extra) => { const r = interpretar(t); return { id:nuevoId(), titulo:r.titulo, detalle:'', cuando:r.cuando, dueno:'yo', espacio:'yo', con:[], hecho:false, avisado:'', ...extra }; };
+  return {
+    yo:'yo',
+    personas:[{id:'yo',nombre:'Yo'},{id:'p2',nombre:'Persona 2'},{id:'p3',nombre:'Persona 3'}],
+    grupos:[{id:'g1',nombre:'EDANMA',miembros:['yo','p2','p3'],codigo:codigo()}],
+    notas:[
+      n('Reunión mediados de febrero (ejemplo)', {espacio:'g1'}),
+      n('Comprar regalo mañana (ejemplo)', {con:['p2']})
+    ]
+  };
+}
+let S;
+if (PRUEBA) { try { S = JSON.parse(localStorage.getItem(KEY)); } catch {} } else S = { yo:'', personas:[], grupos:[], notas:[] };
+if (!S || !S.notas) S = inicial();
+// se quitó la repetición: limpia lo que quedó guardado de la versión anterior
+S.notas = S.notas.filter(n => n.titulo !== 'Verificar el carro (ejemplo)');
+S.notas.forEach(n => delete n.rep);
+let q = '';
+const guarda = () => { if (NUBE) return NUBE.guardar(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+
+const persona = id => S.personas.find(p => p.id === id)?.nombre || '¿?';
+const grupo = id => S.grupos.find(g => g.id === id);
+const misGrupos = () => S.grupos.filter(g => g.miembros.includes(S.yo));
+const veo = n => { const g = grupo(n.espacio); return g ? g.miembros.includes(S.yo) : n.dueno === S.yo || n.con.includes(S.yo); };
+
+// solo aparecen las personas con las que ya compartes un grupo o una nota
+const conozco = id => id !== S.yo && (S.grupos.some(g => g.miembros.includes(S.yo) && g.miembros.includes(id)) || S.notas.some(n => !grupo(n.espacio) && [n.dueno, ...n.con].includes(S.yo) && [n.dueno, ...n.con].includes(id)));
+const conocidos = () => S.personas.filter(p => conozco(p.id));
+
+let tab = 'todo';
+
+// ---- dibujos ----
+const NOM = {solo:'Personal',grupo:'De grupo',invita:'Por invitación',hecho:'Hecha'};
+const tipo = n => grupo(n.espacio) ? 'grupo' : n.con.length || n.cod ? 'invita' : 'solo';
+function ico(k, w = 40) {
+  const P = (x, y, s, c = 'f') => `<circle class="${c}" cx="${x}" cy="${y}" r="${4.5*s}"/><path class="${c}" d="M${x-7*s} ${y+17*s}v${-4*s}a${6*s} ${6*s} 0 0 1 ${6*s} ${-6*s}h${2*s}a${6*s} ${6*s} 0 0 1 ${6*s} ${6*s}v${4*s}a${2*s} ${2*s} 0 0 1 ${-2*s} ${2*s}h${-10*s}a${2*s} ${2*s} 0 0 1 ${-2*s} ${-2*s}z"/>`;
+  const env = c => `<rect class="${c}" x="13" y="16" width="14" height="10" rx="2"/>`;
+  const g = k === 'solo' ? P(20,8,1.1)
+    : k === 'grupo' ? P(8,8,.85)+P(32,8,.85)+P(20,9,1.05,'z')+P(20,9,1.05)
+    : k === 'invita' ? P(8,7,.95)+P(32,7,.95)+env('z')+env('f')+'<path d="M13.500 17.500l6.500 4.500 6.500-4.500"/>'
+    : '<circle class="f" cx="20" cy="16" r="12"/><path d="M14.500 16.500l4 4 7-8"/>';
+  return `<svg class="ico" role="img" aria-label="${NOM[k]}" width="${w}" height="${w*.8}" viewBox="0 0 40 32">${g}</svg>`;
+}
+// barrita del mes (o del año): qué parte abarca
+function barra(p, alto, fondo, color) {
+  const [x,w] = p.startsWith('principios') ? [0,24] : p.startsWith('mediados') ? [24,24] : p.startsWith('finales') ? [48,24] : [0,72];
+  return `<svg aria-hidden="true" width="72" height="${alto}" viewBox="0 0 72 ${alto}"><rect width="72" height="${alto}" rx="${alto/2}" fill="${fondo}"/><rect x="${x}" width="${w}" height="${alto}" rx="${alto/2}" fill="${color}"/></svg>`;
+}
+const barraBoton = p => barra(p, 16, '#a48fe6', '#201a36');
+const may = s => s[0].toUpperCase() + s.slice(1);
+const DIAN = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const esAprox = c => !!c && !['dia','rango','semana'].includes(c.prec);
+const hora12 = h => { const [a,b] = h.split(':').map(Number); return ((a%12)||12)+':'+String(b).padStart(2,'0')+(a<12?' am':' pm'); };
+const fechaLarga = c => textoFecha(c).replace(' · ', ', ');
+
+function cuandoTexto(n, sec) {
+  const c = n.cuando; if (!c) return '';
+  if (esAprox(c)) return c.prec === 'mes' ? 'Cualquier día' : c.prec === 'ano' ? 'Cualquier mes' : 'A ' + c.prec.replace('-ano','');
+  if (c.prec !== 'dia') return fechaLarga(c);
+  const d = fecha(c.desde), dif = Math.round((d - hoyD())/864e5), h = c.hora ? ', '+hora12(c.hora) : '';
+  if (sec === 'Hoy') return c.hora ? hora12(c.hora) : 'Sin hora';
+  if (dif === 0) return 'Hoy'+h;
+  if (dif === 1) return 'Mañana'+h;
+  if (dif > 1 && dif < 8) return DIAN[d.getDay()]+' '+d.getDate()+h;
+  return fechaLarga(c);
+}
+function quienTexto(n) {
+  const g = grupo(n.espacio);
+  return g ? g.nombre : n.dueno !== S.yo ? 'de '+persona(n.dueno) : n.con.length ? 'con '+n.con.map(persona).join(', ') : n.cod ? 'esperando a quien invitaste' : '';
+}
+function seccion(n) {
+  if (n.hecho) return 'Hechos';
+  const c = n.cuando; if (!c) return 'Sin fecha';
+  const h = hoyD(), a = fecha(c.desde), b = fecha(c.hasta);
+  if (b < h) return 'Atrasados';
+  if (esAprox(c)) return 'Falta el día exacto';
+  if (a <= h) return 'Hoy';
+  return a <= suma(h,7) ? 'Próximos 7 días' : 'Más adelante';
+}
+const COLOR = {'Atrasados':'--mal','Próximos 7 días':'--azul','Más adelante':'--azul','Falta el día exacto':'--mor','Sin fecha':'--sub','Hechos':'--sub'};
+function fila(n, sec) {
+  const c = n.cuando, sub = [cuandoTexto(n, sec), quienTexto(n)].filter(Boolean).join(', ');
+  let abajo = '';
+  if (sec === 'Hoy' && c.hora && c.prec === 'dia') abajo = `<div class="s"><span class="hr">${hora12(c.hora)}</span>${quienTexto(n)?' '+esc(quienTexto(n)):''}</div>`;
+  else if (esAprox(c)) {
+    const d = fecha(c.desde), lejos = (d - hoyD())/864e5 > 330;
+    const cu = c.prec.includes('ano') ? c.desde.slice(0,4) : may(MESES[d.getMonth()]) + (lejos ? ' '+d.getFullYear() : '');
+    abajo = `<div class="s apx" title="${esc(fechaLarga(c))}">${barra(c.prec, 8, '#574c79', '#c9b8ff').replace('aria-hidden="true"',`role="img" aria-label="${cuandoTexto(n,sec)}"`)}<span>${esc([cu, quienTexto(n)].filter(Boolean).join(', '))}</span></div>`;
+  } else if (sub) abajo = `<div class="s">${esc(may(sub))}</div>`;
+  const est = n.hecho || !c ? '' : c.porConfirmar ? 'prev' : 'conf', puede = est && !esAprox(c);
+  const di = est === 'prev' ? 'Previsto' : est === 'conf' ? 'Confirmado' : NOM[tipo(n)];
+  return `<div class="n ${n.hecho?'done':''}" data-id="${n.id}"><button class="k ${est}" title="${di}" aria-label="${di}. ${!puede?'Abrir':est==='prev'?'Marcar como confirmada':'Regresar a previsto'}: ${esc(n.titulo)}">${ico(tipo(n), 36)}</button><div class="b" tabindex="0" role="button"><div class="t">${esc(n.titulo)}</div>${abajo}</div><button class="mk" aria-pressed="${n.hecho}" title="Ya se hizo" aria-label="Ya se hizo: ${esc(n.titulo)}"><i><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l5 5L19 7.500"/></svg></i></button></div>`;
+}
+function pinta() {
+  const h = hoyD();
+  $('fecha').textContent = DIAN[h.getDay()]+' '+h.getDate();
+  if (PRUEBA) $('yo').innerHTML = S.personas.map(p => `<option value="${p.id}" ${p.id===S.yo?'selected':''}>Ver como: ${esc(p.nombre)}</option>`).join('');
+  if (!['todo','mias'].includes(tab) && !misGrupos().some(g => g.id === tab)) tab = 'todo';
+  $('filtro').innerHTML = [['todo','Todo'],['mias','Mías'],...misGrupos().map(g=>[g.id,g.nombre])].map(([id,t]) => `<option value="${id}" ${tab===id?'selected':''}>${esc(t)}</option>`).join('');
+  const pal = plano(q).split(/\s+/).filter(Boolean), texto = n => plano([n.titulo, n.detalle, fechaLarga(n.cuando), quienTexto(n)].join(' '));
+  const orden = n => (n.cuando?.desde||'')+(n.cuando?.hora||'99');
+  const l = S.notas.filter(n => veo(n) && (tab==='todo' || (tab==='mias' && n.espacio==='yo') || n.espacio===tab)).filter(n => { const x = pal.length && texto(n); return pal.every(w => x.includes(w)); }).sort((x,y) => orden(x).localeCompare(orden(y)));
+  const de = sec => l.filter(n => seccion(n) === sec);
+  const hoy = de('Hoy');
+  $('hoy').hidden = pal.length > 0 && !hoy.length;
+  $('hoy').innerHTML = `<div class="top"><h2>Hoy</h2><b>${hoy.length}</b></div>${hoy.map(n=>fila(n,'Hoy')).join('') || '<div>Nada para hoy.</div>'}`;
+  $('lista').innerHTML = Object.keys(COLOR).map(sec => { const x = de(sec); return x.length ? `<section><h2 style="color:var(${COLOR[sec]})">${sec}</h2>${x.map(n=>fila(n,sec)).join('')}${sec==='Hechos'&&!pal.length?`<div class="limp">${botonBorrar('limpia','Borrar los hechos')}${ayudaBorrar}</div>`:''}</section>` : ''; }).join('');
+  if (pal.length && !l.length) $('lista').innerHTML = `<p class="nada">No hay notas con “${esc(q.trim())}”.</p>`;
+  if ($('limpia')) mantener($('limpia'), () => {
+    const ids = [...$('lista').querySelectorAll('.n.done')].map(x => x.dataset.id);
+    // las notas privadas de otra persona no se borran
+    const habia = S.notas.length;
+    S.notas = S.notas.filter(n => !(ids.includes(n.id) && (n.dueno === S.yo || grupo(n.espacio))));
+    guarda(); pinta();
+    const k = habia - S.notas.length; if (k) avisoBorrado(k === 1 ? 'Se eliminó 1 nota' : `Se eliminaron ${k} notas`);
+  });
+}
+
+// ---- buscador y mantener presionado: iguales a los de Almacén EDANMA ----
+const BUSCA_MS = 600;
+const buscador = input => `<div class="buscar${/ value="[^"]/.test(input) ? ' abierto' : ''}"><div class="buscar-in"><button class="lupa" type="button" data-busca="abrir" aria-label="Buscar" title="Buscar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>${input}<button class="lupa" type="button" data-busca="cerrar" aria-label="Cerrar búsqueda" title="Cerrar búsqueda">✕</button></div></div>`;
+function moverBuscador(box, abrir) {
+  if (box.classList.contains('abierto') === abrir) return;
+  const pill = box.firstElementChild, barra = box.closest('.toolbar'), otros = barra ? [...barra.children].filter(x => x !== box) : [];
+  const pos = x => x.getBoundingClientRect(), w0 = pos(pill).width, h0 = barra ? pos(barra).height : 0, r0 = otros.map(pos);
+  for (const x of [pill, barra, ...otros]) if (x) x.getAnimations().forEach(a => { if (a.id === 'busca') a.cancel(); });
+  box.classList.toggle('abierto', abrir);
+  if (sinMov()) return;
+  const op = {duration: BUSCA_MS, easing: 'cubic-bezier(.4,0,.2,1)', id: 'busca'};
+  const w1 = pos(pill).width, h1 = barra ? pos(barra).height : 0, r1 = otros.map(pos);
+  pill.animate([{width: w0 + 'px'}, {width: w1 + 'px'}], op);
+  if (barra && Math.abs(h0 - h1) > 1) barra.animate([{height: h0 + 'px'}, {height: h1 + 'px'}], op);
+  otros.forEach((x, i) => { const dx = r0[i].left - r1[i].left, dy = r0[i].top - r1[i].top; if (r0[i].width && (dx || dy)) x.animate([{transform: `translate(${dx}px,${dy}px)`}, {transform: 'none'}], op); });
+}
+function cerrarBuscador(box) {
+  const inp = box.querySelector('input');
+  if (inp.value) { inp.value = ''; inp.dispatchEvent(new Event('input', {bubbles: true})); }
+  moverBuscador(box, false); box.querySelector('[data-busca="abrir"]').focus({preventScroll: true});
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-busca]'); if (!b) return;
+  const box = b.closest('.buscar');
+  if (b.dataset.busca === 'cerrar') { cerrarBuscador(box); return; }
+  moverBuscador(box, true); box.querySelector('input').focus({preventScroll: true});
+});
+document.addEventListener('keydown', e => {
+  const box = e.key === 'Escape' && e.target.closest && e.target.closest('.buscar.abierto'); if (!box) return;
+  e.preventDefault(); e.stopImmediatePropagation(); cerrarBuscador(box);
+}, true);
+const sinMov = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* Mantener para confirmar: 1 segundo con mouse, dedo o tecla. Si se suelta antes, se vacía. */
+function mantener(b, listo) {
+  const fill = b.querySelector('.fill'), ayuda = b.parentElement.querySelector('.hold-ayuda'); let an = null, hecho = false, tecla = false;
+  const avance = () => new DOMMatrix(getComputedStyle(fill).transform).a;
+  const empieza = () => {
+    if (hecho || b.classList.contains('on')) return; const x = avance(); if (an) an.cancel(); b.classList.add('on');
+    an = fill.animate([{transform: `scaleX(${x})`}, {transform: 'scaleX(1)'}], {duration: 1000 * (1 - x), fill: 'forwards'});
+    an.onfinish = () => { if (hecho) return; hecho = true; listo(); };
+  };
+  const suelta = () => {
+    if (hecho || !b.classList.contains('on')) return; const x = avance(); an.onfinish = null; an.cancel(); b.classList.remove('on');
+    an = fill.animate([{transform: `scaleX(${x})`}, {transform: 'scaleX(0)'}], {duration: 220, easing: 'ease-out'});
+    if (ayuda) { ayuda.textContent = 'Soltaste antes. Mantén presionado el botón 1 segundo.'; ayuda.classList.add('ojo'); }
+  };
+  b.addEventListener('pointerdown', e => { if (e.button) return; try { b.setPointerCapture(e.pointerId); } catch (err) {} empieza(); });
+  b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(), m = 12; if (e.clientX < r.left - m || e.clientX > r.right + m || e.clientY < r.top - m || e.clientY > r.bottom + m) suelta(); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) b.addEventListener(ev, suelta);
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  const esTecla = e => e.key === 'Enter' || e.key === ' ';
+  b.addEventListener('keydown', e => { if (!esTecla(e)) return; e.preventDefault(); tecla = true; if (!e.repeat) empieza(); });
+  b.addEventListener('keyup', e => { if (!esTecla(e)) return; e.preventDefault(); suelta(); setTimeout(() => { tecla = false; }, 0); });
+  // Un lector de pantalla no puede mantener presionado: su activación llega como clic sin puntero ni tecla.
+  b.addEventListener('click', e => { if (e.detail === 0 && !tecla && !hecho) { hecho = true; listo(); } });
+}
+const botonBorrar = (id, t) => `<button type="button" class="hold" id="${id}"><span class="fill"></span><span class="txt">${t}</span></button>`;
+const ayudaBorrar = '<p class="hold-ayuda" role="status">Mantén presionado el botón 1 segundo.</p>';
+
+// ---- calendario propio ----
+const ISEM = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const FLE = d => `<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+// est: {a, b} fechas elegidas; rango: elige dos; pasado: deja escoger días que ya pasaron
+function calendario(el, est, { rango = false, pasado = false, alElegir }) {
+  let v = est.v || (est.a ? fecha(est.a) : hoyD()); v = new Date(v.getFullYear(), v.getMonth(), 1);
+  const dib = foco => {
+    est.v = v;
+    const y = v.getFullYear(), m = v.getMonth(), hoy = iso(hoyD()), b = est.b || est.a;
+    let d = '<span></span>'.repeat(v.getDay());
+    for (let i = 1; i <= finMes(y,m).getDate(); i++) {
+      const f = iso(new Date(y,m,i)), sel = f === est.a || f === b, en = !sel && est.a && f > est.a && f < b;
+      d += `<button type="button" data-dia="${f}" class="${sel?'sel':en?'en':''}${f===hoy&&!sel?' es':''}" aria-pressed="${sel}" aria-label="${i} de ${MESES[m]}${f===hoy?', hoy':''}" ${!pasado && f < hoy ? 'disabled' : ''}>${i}</button>`;
+    }
+    el.className = 'cal';
+    el.innerHTML = `<div class="cab"><button type="button" data-nav="-1" aria-label="Mes anterior" ${!pasado && v <= hoyD() ? 'disabled' : ''}>${FLE('M15 5l-7 7 7 7')}</button><div aria-live="polite">${may(MESES[m])} ${y}</div><button type="button" data-nav="1" aria-label="Mes siguiente">${FLE('M9 5l7 7-7 7')}</button></div><div class="dias">${ISEM.map(x=>`<span>${x}</span>`).join('')}${d}</div>`;
+    if (foco) el.querySelector(foco)?.focus({ focusVisible: conTecla });
+  };
+  el.onclick = e => {
+    const n = e.target.closest('[data-nav]'), d = e.target.closest('[data-dia]');
+    if (n) { v = new Date(v.getFullYear(), v.getMonth() + +n.dataset.nav, 1); return dib(`[data-nav="${n.dataset.nav}"]`); }
+    if (!d) return;
+    const f = d.dataset.dia;
+    if (rango && est.a && !est.b && f >= est.a) est.b = f; else { est.a = f; est.b = null; }
+    dib(`[data-dia="${f}"]`); alElegir?.();
+  };
+  dib();
+}
+// ---- campo de hora: siempre de 1 a 12, con am o pm ----
+// pone los dos puntos solo: 130 -> 1:30, 1030 -> 10:30, "1 " -> 1:
+function formatoHora(t) {
+  const sep = /^\s*(\d{1,2})\s*[:.,;\s]\s*(\d*)/.exec(t), d = t.replace(/\D/g,'');
+  if (sep && sep[2].length <= 2) return sep[1]+':'+sep[2];
+  if (d.length <= 2) return d.length < 2 || (+d >= 10 && +d <= 12) ? d : d[0] === '0' ? d[1] : d[0]+':'+d[1];
+  if (d.length === 3) return d[0]+':'+d.slice(1);
+  const dos = +d.slice(0,2);
+  return dos >= 10 && dos <= 12 ? d.slice(0,2)+':'+d.slice(2,4) : d[0]+':'+d.slice(1,3);
+}
+let AP = null; // am o pm escogido a mano
+// null si está vacía, undefined si no es una hora
+function leeHora(t) {
+  if (!t.trim()) return null;
+  const m = /^(\d{1,2})(?::(\d{2})?)?$/.exec(t.trim()); if (!m) return undefined;
+  const h = +m[1], mi = +(m[2]||0); if (h < 1 || h > 12 || mi > 59) return undefined;
+  const pm = AP ? AP === 'p' : h < 7 || h === 12;
+  return String(h%12 + (pm ? 12 : 0)).padStart(2,'0')+':'+String(mi).padStart(2,'0');
+}
+const campoHora = h => `<div class="hh"><input id="fh" inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-label="Hora, de 1 a 12" placeholder="1:30" value="${h ? hora12(h).split(' ')[0] : ''}"><button type="button" data-ap="a" aria-pressed="false">am</button><button type="button" data-ap="p" aria-pressed="false">pm</button></div><p class="err" id="fe" role="alert"></p>`;
+function activaHora(h, alCambiar) {
+  const i = $('fh'); AP = h ? (+h.slice(0,2) < 12 ? 'a' : 'p') : null;
+  const ve = () => {
+    const x = leeHora(i.value);
+    $('dlg').querySelectorAll('[data-ap]').forEach(b => b.setAttribute('aria-pressed', x ? (b.dataset.ap === 'a') === (+x.slice(0,2) < 12) : b.dataset.ap === AP));
+    $('fe').textContent = ''; alCambiar?.();
+  };
+  i.oninput = e => {
+    const l = /[ap]/i.exec(i.value); if (l) AP = l[0].toLowerCase();
+    if (!i.value.trim()) AP = null;
+    const borra = e.inputType?.startsWith('delete');
+    if (l || (!borra && i.selectionStart === i.value.length)) i.value = formatoHora(i.value);
+    ve();
+  };
+  // tocar otra vez el campo también pone los dos puntos
+  i.onpointerdown = () => { if (document.activeElement === i && /^([1-9]|1[0-2])$/.test(i.value)) setTimeout(() => { i.value += ':'; i.setSelectionRange(9,9); ve(); }); };
+  $('dlg').querySelectorAll('[data-ap]').forEach(b => b.onclick = () => { AP = b.dataset.ap; ve(); });
+  ve();
+}
+function horaMal() { $('fe').textContent = 'Revisa la hora: va de 1 a 12, por ejemplo 1:30.'; $('fh').focus(); }
+
+// ---- editor de fecha y nota ----
+const PRECS = [['dia','Día exacto'],['principios','Principios de mes'],['mediados','Mediados de mes'],['finales','Finales de mes'],['mes','Solo el mes'],['ano','Solo el año'],['rango','De una fecha a otra'],['','Sin fecha']];
+function camposFecha(c) {
+  const p = !c ? '' : c.prec === 'semana' ? 'rango' : c.prec.endsWith('-ano') ? 'rango' : c.prec;
+  const d = c?.desde || iso(hoyD());
+  return `<label for="fp">Cuándo</label><select id="fp">${PRECS.map(([v,t])=>`<option value="${v}" ${v===p?'selected':''}>${t}</option>`).join('')}</select>
+  <div data-f="dia rango" style="margin-top:16px"><div id="ecal"></div></div>
+  <div data-f="principios mediados finales mes"><label for="fm">Mes</label><input type="month" id="fm" value="${d.slice(0,7)}"></div>
+  <div data-f="ano"><label for="fa">Año</label><input type="number" id="fa" min="2000" max="2100" value="${d.slice(0,4)}"></div>
+  <div data-f="dia rango"><label for="fh">Hora (opcional)</label>${campoHora(c?.hora)}</div>
+  <div data-f="dia rango">${pregConf(!!c && !c.porConfirmar)}</div>`;
+}
+const pregConf = ok => `<label class="pre"><input type="checkbox" id="fc" ${ok?'checked':''}><span><b>¿Todo está confirmado?</b><span class="no">Se guarda como previsto</span><span class="ya">Confirmado</span></span></label>`;
+let EC;
+function activaFecha(c) {
+  activaHora(c?.hora);
+  EC = { a: c?.desde || iso(hoyD()), b: c && c.hasta !== c.desde ? c.hasta : null };
+  const v = () => {
+    const p = $('fp').value;
+    $('dlg').querySelectorAll('[data-f]').forEach(e => e.hidden = !e.dataset.f.split(' ').includes(p));
+    if (p === 'dia') EC.b = null;
+    if (p === 'dia' || p === 'rango') calendario($('ecal'), EC, { rango: p === 'rango', pasado: true });
+  };
+  $('fp').onchange = v; v();
+}
+function leeFecha() {
+  const p = $('fp').value; if (!p) return null;
+  let a, b;
+  if (p === 'dia' || p === 'rango') { a = EC.a; b = p === 'rango' && EC.b || a; }
+  else if (p === 'ano') { const y = +$('fa').value; if (!y) return null; a = y+'-01-01'; b = y+'-12-31'; }
+  else { if (!$('fm').value) return null; const [y,m] = $('fm').value.split('-').map(Number); const r = {principios:[1,10],mediados:[11,20],finales:[21,0],mes:[1,0]}[p]; a = iso(new Date(y,m-1,r[0])); b = iso(r[1] ? new Date(y,m-1,r[1]) : finMes(y,m-1)); }
+  if (!a || !b) return null;
+  return { desde:a, hasta:b, prec:p, hora: (p==='dia'||p==='rango') && leeHora($('fh').value) || null, porConfirmar: !(p==='dia'||p==='rango') || !$('fc').checked };
+}
+function abre(html) { $('dlg').innerHTML = html; $('dlg').showModal(); }
+function editaNota(n) {
+  const mia = n.dueno === S.yo;
+  abre(`<h3>Editar nota</h3><label for="et">Nota</label><input id="et" value="${esc(n.titulo)}">
+  <label for="ed">Detalles (opcional)</label><textarea id="ed" rows="3">${esc(n.detalle)}</textarea>
+  ${camposFecha(n.cuando)}
+  ${mia ? `<label for="ee">Dónde</label><select id="ee"><option value="yo">Solo yo (y quien elija)</option>${misGrupos().map(g=>`<option value="${g.id}" ${g.id===n.espacio?'selected':''}>${esc(g.nombre)}</option>`).join('')}</select>
+  <div id="quien">${conocidos().length?'<label>Que también la vea</label>':''}${conocidos().map(p=>`<label class="ck"><input type="checkbox" value="${p.id}" ${n.con.includes(p.id)?'checked':''}>${esc(p.nombre)}</label>`).join('')}<div id="ecod"></div></div>`:''}
+  <div class="row" style="margin-top:24px;flex-wrap:wrap">${mia?botonBorrar('del','Borrar'):grupo(n.espacio)?'':'<button id="dejar">Dejar de verla</button>'}<span style="margin-right:auto"></span><button id="x">Cancelar</button><button class="p" id="ok">Guardar</button>${mia?ayudaBorrar.replace('el botón','Borrar'):''}</div>`);
+  activaFecha(n.cuando);
+  if (mia) { const q = () => $('quien').hidden = $('ee').value !== 'yo'; $('ee').onchange = q; q(); }
+  if (mia) pintaCodigo($('ecod'), n);
+  if ($('dejar')) $('dejar').onclick = () => { n.con = n.con.filter(p => p !== S.yo); guarda(); $('dlg').close(); pinta(); };
+  $('x').onclick = () => $('dlg').close();
+  $('ok').onclick = () => {
+    if (['dia','rango'].includes($('fp').value) && leeHora($('fh').value) === undefined) return horaMal();
+    const c = leeFecha();
+    if (JSON.stringify(c) !== JSON.stringify(n.cuando)) n.avisado = '';
+    Object.assign(n, { titulo:$('et').value.trim() || n.titulo, detalle:$('ed').value, cuando:c });
+    if (mia) { n.espacio = $('ee').value; const antes = n.con; n.con = n.espacio === 'yo' ? [...$('quien').querySelectorAll('input:checked')].map(i=>i.value) : [];
+      // si quitas a alguien, el código viejo deja de servir para que no vuelva a entrar
+      if (n.espacio !== 'yo' || antes.some(p => !n.con.includes(p))) delete n.cod; }
+    guarda(); $('dlg').close(); pinta();
+  };
+  if (mia) mantener($('del'), () => { S.notas = S.notas.filter(x => x !== n); guarda(); $('dlg').close(); pinta(); avisoBorrado('Se eliminó “' + n.titulo + '”'); });
+}
+// ---- código de invitación de una sola nota ----
+function pintaCodigo(el, n) {
+  if (!n.cod) {
+    el.innerHTML = '<label>Invitar a alguien más</label><button type="button" id="cc">Crear código para esta nota</button>';
+    $('cc').onclick = async () => { $('cc').disabled = true; if (NUBE) { if (!await NUBE.codigoNota(n)) return pintaCodigo(el, n); } else n.cod = codigo(); guarda(); pinta(); pintaCodigo(el, n); };
+    return;
+  }
+  el.innerHTML = `<div class="codigo"><div>Código de esta nota</div><output id="cv">${verCod(n.cod)}</output><div class="s">Quien lo escriba en su app verá solo esta nota.</div><div class="bs"><button type="button" id="cp">Mandar invitación</button><button type="button" id="cn">Quitar código</button></div><div class="s" id="cm" role="status"></div></div>`;
+  $('cp').onclick = async () => {
+    const t = `Te comparto el código de “${n.titulo}”. El código es: ${verCod(n.cod)}`;
+    try { if (navigator.share && matchMedia('(pointer:coarse)').matches) { await navigator.share({ text: t }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(t); $('cm').textContent = 'Invitación copiada. Pégala en WhatsApp o donde quieras.'; }
+    catch { getSelection().selectAllChildren($('cv')); $('cm').textContent = 'Aquí no se pudo copiar solo. Ya quedó seleccionado el código para que lo copies.'; }
+  };
+  $('cn').onclick = async () => { if (NUBE && !await NUBE.quitarCodigo(n)) return; delete n.cod; guarda(); pinta(); pintaCodigo(el, n); };
+}
+function muestraCodigo(n) {
+  abre(`<div class="paso">${esc(n.titulo)}</div><h3>Invita con este código</h3><div id="ecod"></div><div class="row" style="margin-top:24px;justify-content:flex-end"><button class="p" id="x">Listo</button></div>`);
+  pintaCodigo($('ecod'), n); $('x').onclick = () => $('dlg').close();
+}
+function grupos() {
+  abre(`<h3>Grupos y códigos</h3><label for="gj">¿Te invitaron? Escribe el código</label><div class="row"><input id="gj" placeholder="Ej. K7MP-3QXA" autocomplete="off" autocapitalize="characters"><button id="gu">Entrar</button></div><p class="err" id="ge" role="alert"></p>${misGrupos().map(g=>`<div class="gr"><div class="t">${esc(g.nombre)}</div><div class="s">${g.miembros.map(persona).map(esc).join(', ')}</div><div>Código del grupo: <b>${verCod(g.codigo)}</b></div></div>`).join('')||'<p class="hint">Sin grupos.</p>'}
+  <label for="gn">Crear grupo (Familia, Amigos…)</label><div class="row"><input id="gn" placeholder="Nombre del grupo"><button id="gc">Crear</button></div>
+  ${PRUEBA ? '<label for="pn">Agregar persona de prueba</label><div class="row"><input id="pn" placeholder="Nombre"><button id="pa">Agregar</button></div>' : ''}
+  <label for="mn">Cambiar mi nombre</label><div class="row"><input id="mn" value="${esc(persona(S.yo))}"><button id="mg">Cambiar</button></div>
+  <p class="hint" id="gm"></p>${NUBE?.admin ? '<button id="adm" style="width:100%;margin-top:16px">Administrar la app</button>' : ''}
+  <div class="row" style="margin-top:24px"><button id="av">Activar avisos</button>${NUBE ? '<button id="sal">Salir</button>' : ''}<span style="margin-right:auto"></span><button class="p" id="x">Listo</button></div>`);
+  const otra = () => { guarda(); pinta(); $('dlg').close(); grupos(); };
+  if ($('adm')) $('adm').onclick = () => NUBE.panel();
+  if ($('sal')) $('sal').onclick = () => NUBE.salir();
+  $('gc').onclick = async () => { const v = $('gn').value.trim(); if (v && NUBE) { $('gc').disabled = true; if (await NUBE.crearGrupo(v)) otra(); else $('gc').disabled = false; } else if (v) { S.grupos.push({id:'g'+nuevoId(),nombre:v,miembros:[S.yo],codigo:codigo()}); otra(); } };
+  $('gj').oninput = () => $('ge').textContent = '';
+  $('gu').onclick = async () => {
+    if (NUBE) {
+      const c = limpiaCod($('gj').value); if (!c) return $('ge').textContent = 'Escribe el código que te mandaron.';
+      $('gu').disabled = true; const r = await NUBE.usarCodigo(c); if ($('gu')) $('gu').disabled = false;
+      if (r.error) return $('ge').textContent = r.error;
+      if (r.tipo === 'grupo') return otra();
+      const n = S.notas.find(n => n.id === r.id); tab = 'todo'; $('dlg').close(); pinta();
+      if (n) toast('Ya puedes ver: ' + n.titulo, 'Abrir', () => editaNota(n));
+      return;
+    }
+    const c = limpiaCod($('gj').value), g = c && S.grupos.find(g => g.codigo === c), n = c && S.notas.find(n => n.cod === c);
+    if (!g && !n) return $('ge').textContent = c ? 'Ese código no sirve. Revísalo o pide uno nuevo.' : 'Escribe el código que te mandaron.';
+    if (g) { if (!g.miembros.includes(S.yo)) g.miembros.push(S.yo); return otra(); }
+    if (n.dueno === S.yo) return $('ge').textContent = 'Ese código es de una nota tuya.';
+    if (!n.con.includes(S.yo)) n.con.push(S.yo);
+    tab = 'todo'; guarda(); $('dlg').close(); pinta(); toast('Ya puedes ver: ' + n.titulo, 'Abrir', () => editaNota(n));
+  };
+  if (PRUEBA) $('pa').onclick = () => { const v = $('pn').value.trim(); if (v) { S.personas.push({id:'p'+nuevoId(),nombre:v}); otra(); } };
+  $('mg').onclick = () => { const v = $('mn').value.trim(); if (v) { S.personas.find(p=>p.id===S.yo).nombre = v; otra(); } };
+  $('av').onclick = async () => {
+    let r = 'no';
+    try { r = await Notification.requestPermission(); } catch {}
+    $('gm').textContent = r === 'granted' ? 'Avisos activados en este equipo.' : 'Aquí no se permiten avisos del sistema; verás el aviso dentro de la app.';
+    sonido();
+  };
+  $('x').onclick = () => $('dlg').close();
+}
+
+// ---- avisos (mientras la app está abierta) ----
+let ctx;
+function sonido() {
+  try { ctx ||= new AudioContext(); ctx.resume(); const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.15,ctx.currentTime); g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.6); o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime+.6); } catch {}
+}
+function avisa() {
+  const ahora = new Date(); let hubo = false;
+  for (const n of S.notas) {
+    const c = n.cuando; if (!c || n.hecho || !veo(n)) continue;
+    const [h,m] = (c.hora || '09:00').split(':').map(Number), a = fecha(c.desde); a.setHours(h,m);
+    const marca = c.desde + (c.hora||'') + '|' + S.yo;
+    if (ahora < a || fecha(c.hasta) < hoyD() || (n.avisado||'').includes(marca)) continue;
+    n.avisado = (n.avisado||'') + marca + ';'; hubo = true;
+    const msg = esAprox(c) ? `${n.titulo}: ${fechaLarga(c)}. ¿Ya tienes fecha exacta?` : c.porConfirmar ? `${n.titulo}, ${fechaLarga(c)}. Es previsto, ¿ya está confirmado?` : `${n.titulo}, ${fechaLarga(c)}`;
+    toast(msg, 'Ver', () => editaNota(n));
+    try { if (Notification.permission === 'granted') new Notification('Recordatorio', {body:msg}); } catch {}
+  }
+  if (hubo) { guarda(); sonido(); }
+}
+// confirma que ya se borró: 1.7 segundos y se quita sola
+function avisoBorrado(msg) {
+  const d = document.createElement('div'); d.className = 'elim'; d.innerHTML = `<span>${esc(msg)}</span>`;
+  $('toast').replaceChildren(d);
+  if (!sinMov()) d.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none',offset:.1},{opacity:1,transform:'none',offset:.88},{opacity:0,transform:'none'}], {duration:1700, easing:'ease-out'});
+  setTimeout(() => d.remove(), 1700);
+}
+function toast(msg, boton, fn) {
+  const d = document.createElement('div'); d.innerHTML = `<span>${esc(msg)}</span><button>${boton}</button>`;
+  d.lastChild.onclick = () => { d.remove(); fn(); };
+  while ($('toast').children.length > 1) $('toast').firstChild.remove();
+  $('toast').append(d); setTimeout(() => d.remove(), 8000);
+}
+
+// ---- agregar paso a paso ----
+let W;
+const IDEAS = ['Reunión','Tarea','Comprar','Pagar','Llamar','Cumpleaños','Cita'];
+const boton = (v, t, c='') => `<button type="button" data-v="${v}" class="${c}">${esc(t)}</button>`;
+function nueva() {
+  W = { titulo:'', espacio: grupo(tab) ? tab : 'yo', con:[], cuando:null, ok:false, inv:false, rg:{a:null,b:null}, fr:Math.floor(Math.random()*4), pasos:['que'] };
+  abre(''); paso();
+}
+function sig(p) { W.pasos.push(p); paso(); }
+function vuelve() { while (!['que','cuando'].includes(W.pasos[W.pasos.length-1])) W.pasos.pop(); paso(); }
+function despuesDeFecha(c) {
+  W.cuando = c;
+  if (c && c.prec === 'dia' && !c.hora) return sig('hora');
+  guardaNueva();
+}
+// las preguntas cambian de una nota a otra; en grupo hablan en plural
+const varios = () => W.espacio !== 'yo' || W.con.length > 0 || W.inv;
+const pregDia = () => ['¿Para cuándo?', varios() ? '¿Ya saben qué día?' : '¿Ya sabes qué día?', '¿Qué día?', '¿Cuándo es?'][W.fr];
+const pregHora = () => [varios() ? '¿Ya saben a qué hora?' : '¿Ya sabes a qué hora?', '¿Hay hora?', '¿A qué hora?', '¿Tiene hora?'][W.fr];
+function paraQuien() { const l = W.con.map(persona); if (W.inv) l.push('con código'); return l.length ? l.join(', ') : W.espacio === 'yo' ? 'Solo yo' : grupo(W.espacio).nombre; }
+const extras = () => `<div class="chips"><button type="button" data-v="_quien" aria-label="Para: ${esc(paraQuien())}. Cambiar">${ico(W.con.length||W.inv?'invita':W.espacio==='yo'?'solo':'grupo',30)}Para: ${esc(paraQuien())}<span class="cam"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span></button></div>`;
+const tile = (v, dibujo, t, c) => `<button type="button" data-v="${v}" class="o ${c}">${dibujo}${esc(t)}</button>`;
+function paso() {
+  const p = W.pasos[W.pasos.length-1];
+  let t, h = '', listo = false;
+  if (p === 'que') {
+    t = '¿Qué quieres anotar?';
+    h = `<input id="wt" value="${esc(W.texto||'')}" placeholder="Escríbelo o escoge uno" enterkeyhint="next"><div class="chips">${IDEAS.map(i=>boton(i,i)).join('')}</div>${extras()}`;
+    listo = true;
+  } else if (p === 'quien') {
+    t = '¿Para quién es?';
+    const op = (v, k, t, si) => `<button type="button" data-v="${v}" aria-pressed="${si}">${ico(k)}${esc(t)}${si?'<svg class="si" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c9b8ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l5 5L19 7.500"/></svg>':''}</button>`;
+    const gs = misGrupos();
+    h = `<div class="lin">${op('yo','solo','Solo yo',W.espacio==='yo'&&!W.con.length&&!W.inv)}${op('personas','invita',W.con.length||W.inv?'Yo y '+paraQuien():'Yo y quien yo elija',W.con.length>0||W.inv)}</div>${gs.length?`<h4>Todo un grupo</h4><div class="lin">${gs.map(g=>op(g.id,'grupo',g.nombre,W.espacio===g.id)).join('')}</div>`:''}`;
+  } else if (p === 'personas') {
+    t = '¿Quién más la ve?';
+    const cs = conocidos();
+    h = cs.map(x=>`<label class="ck"><input type="checkbox" value="${x.id}" ${W.con.includes(x.id)?'checked':''}>${esc(x.nombre)}</label>`).join('') + `<label class="pre"><input type="checkbox" id="inv" ${W.inv||!cs.length?'checked':''}><span><b>Invitar con un código</b><span style="color:var(--sub);font-weight:400">Te lo damos al guardar la nota</span></span></label>`;
+    listo = true;
+  } else if (p === 'cuando') {
+    t = pregDia();
+    const n = hoyD();
+    h = `<div class="g3">${tile('hoy',`<b>${n.getDate()}</b>`,'Hoy','nar')}${tile('manana',`<b>${suma(n,1).getDate()}</b>`,'Mañana','nar')}${tile('dia','<svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#201a36" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="24" height="22" rx="5"/><path d="M4 13h24M11 3v6M21 3v6"/></svg>','Otro día','azu')}</div>
+    <h4>No sé el día exacto</h4>
+    <div class="g3">${[['principios','Principios de'],['mediados','Mediados de'],['finales','Finales de'],['mes','Un mes']].map(([v,x])=>tile(v,`<i>${barraBoton(v)}</i>`,x,'mor')).join('')}${tile('ano',`<b>${n.getFullYear()+1}</b>`,'Un año','mor')}${tile('rango','<i><svg aria-hidden="true" width="72" height="16" viewBox="0 0 72 16"><path d="M8 8h56" stroke="#201a36" stroke-width="4"/><circle cx="8" cy="8" r="8" fill="#201a36"/><circle cx="64" cy="8" r="8" fill="#201a36"/></svg></i>','De tal a tal','mor')}</div>${extras()}`;
+  } else if (p === 'mes') {
+    t = {principios:'¿A principios de…?',mediados:'¿A mediados de…?',finales:'¿A finales de…?',mes:'¿Qué mes?'}[W.tipo];
+    const n = hoyD(); let ops = '', ya = 0;
+    for (let i=0, k=0; k<12; i++) {
+      const d = new Date(n.getFullYear(), n.getMonth()+i, 1);
+      const ultimo = {principios:10,mediados:20}[W.tipo] || finMes(d.getFullYear(),d.getMonth()).getDate();
+      if (new Date(d.getFullYear(), d.getMonth(), ultimo) < n) continue;
+      if (d.getFullYear() !== ya) { ops += `${ya?'</div>':''}<h4>${ya = d.getFullYear()}</h4><div class="g3">`; }
+      ops += `<button type="button" class="o mor" data-v="${iso(d).slice(0,7)}">${may(MESES[d.getMonth()])}${barraBoton(W.tipo)}</button>`; k++;
+    }
+    h = ops + '</div>';
+  } else if (p === 'ano') {
+    t = '¿Qué año?'; const y = hoyD().getFullYear();
+    h = `<div class="g3">${[y,y+1,y+2].map(a=>tile(a,`<i>${barraBoton('ano')}</i>`,a,'mor')).join('')}</div>`;
+  } else if (p === 'dia' || p === 'rango') {
+    t = p === 'dia' ? '¿Qué día?' : !W.rg.a ? '¿Desde qué día?' : !W.rg.b ? '¿Hasta qué día?' : '¿Estos días?';
+    h = `<div id="wcal"></div>${p==='rango'?(W.rg.b ? pregConf(W.ok) : ''):''}`;
+    listo = p === 'rango' && !!W.rg.b;
+  } else {
+    t = pregHora();
+    h = `${campoHora()}
+    <div class="g3" style="margin-top:8px">${['09:00','10:00','12:00','14:00','17:00','19:00'].map(x=>boton(x,hora12(x).replace(':00',''))).join('')}</div>
+    ${pregConf(W.ok)}`;
+    listo = true;
+  }
+  const atras = W.pasos.length > 1;
+  $('dlg').innerHTML = `<form id="wf"><div class="paso">${W.titulo && p!=='que' ? esc(W.titulo)+(p==='hora'?', '+esc(fechaLarga(W.cuando)):p==='rango'&&W.rg.b?', '+esc(fechaLarga({desde:W.rg.a,hasta:W.rg.b,prec:W.rg.a===W.rg.b?'dia':'rango'}).toLowerCase()):'') : 'Nueva nota'}</div><h3>${t}</h3>${h}
+    <div class="pie"><button type="button" class="lig" id="wa">${atras?'Atrás':'Cancelar'}</button>${p==='cuando'?boton('nada','Guardar sin fecha'):''}${listo?`<button class="p" id="wok">${p==='hora'?'Guardar sin hora':p==='personas'?'Listo':p==='rango'?'Guardar':'Siguiente'}</button>`:''}</div></form>`;
+  if (p === 'que') $('wt').focus();
+  if ($('fc')) $('fc').onchange = () => W.ok = $('fc').checked;
+  if (p === 'dia') { const e = { a:null, b:null }; calendario($('wcal'), e, { alElegir: () => despuesDeFecha({desde:e.a,hasta:e.a,prec:'dia',hora:null,porConfirmar:false}) }); }
+  if (p === 'rango') calendario($('wcal'), W.rg, { rango:true, alElegir: () => paso() });
+  if (p === 'hora') {
+    const i = $('fh');
+    activaHora(null, () => { $('wok').textContent = i.value.trim() ? 'Guardar' : 'Guardar sin hora'; });
+    if (matchMedia('(pointer:fine)').matches) i.focus();
+  }
+  $('wa').onclick = () => {
+    if (!atras) return $('dlg').close();
+    W.pasos.pop();
+    paso();
+  };
+  $('wf').onsubmit = e => { e.preventDefault(); siguiente(p); };
+  $('wf').onclick = e => { const b = e.target.closest('[data-v]'); if (b) elige(p, b.dataset.v); };
+}
+function elige(p, v) {
+  const h = hoyD(), dia = d => ({desde:iso(d),hasta:iso(d),prec:'dia',hora:null,porConfirmar:false});
+  if (v === '_quien') { if ($('wt')) W.texto = $('wt').value; return sig(v.slice(1)); }
+  if (p === 'que') { const i = $('wt'); i.value = v + ' '; return i.focus(); }
+  if (p === 'quien') {
+    if (v === 'personas') return sig('personas');
+    W.espacio = v; W.con = []; W.inv = false; return vuelve();
+  }
+  if (p === 'cuando') {
+    if (v === 'hoy') return despuesDeFecha(dia(h));
+    if (v === 'manana') return despuesDeFecha(dia(suma(h,1)));
+    if (v === 'nada') return despuesDeFecha(null);
+    if (['dia','rango','ano'].includes(v)) return sig(v);
+    W.tipo = v; return sig('mes');
+  }
+  if (p === 'mes') {
+    const [y,m] = v.split('-').map(Number), r = {principios:[1,10],mediados:[11,20],finales:[21,0],mes:[1,0]}[W.tipo];
+    return despuesDeFecha({desde:iso(new Date(y,m-1,r[0])), hasta:iso(r[1]?new Date(y,m-1,r[1]):finMes(y,m-1)), prec:W.tipo, hora:null, porConfirmar:true});
+  }
+  if (p === 'ano') return despuesDeFecha({desde:v+'-01-01', hasta:v+'-12-31', prec:'ano', hora:null, porConfirmar:true});
+  if (p === 'hora') { W.cuando.hora = v; W.cuando.porConfirmar = !W.ok; guardaNueva(); }
+}
+function siguiente(p) {
+  if (p === 'que') {
+    const v = $('wt').value.trim(); if (!v) return $('wt').focus();
+    const r = interpretar(v);
+    W.texto = v; W.titulo = r.titulo; if (r.cuando) { r.cuando.porConfirmar = true; return despuesDeFecha(r.cuando); } return sig('cuando');
+  }
+  if (p === 'personas') { W.espacio = 'yo'; W.con = [...$('wf').querySelectorAll('.ck input:checked')].map(i=>i.value); W.inv = $('inv').checked; return vuelve(); }
+  if (p === 'rango') { const { a, b } = W.rg; return despuesDeFecha({desde:a, hasta:b, prec:a===b?'dia':'rango', hora:null, porConfirmar:!W.ok}); }
+  if (p === 'hora') {
+    const x = leeHora($('fh').value);
+    if (x === undefined) return horaMal();
+    W.cuando.hora = x; W.cuando.porConfirmar = !W.ok; guardaNueva();
+  }
+}
+function guardaNueva() {
+  const n = { id:nuevoId(), titulo:W.titulo, detalle:'', cuando:W.cuando && {...W.cuando}, dueno:S.yo, espacio:W.espacio, con:W.con, hecho:false, avisado:'' };
+  if (W.inv && !NUBE) n.cod = codigo();
+  S.notas.push(n); guarda(); $('dlg').close();
+  if (q) { q = $('q').value = ''; moverBuscador($('barra').firstElementChild, false); }
+  if (tab !== 'todo' && tab !== (n.espacio === 'yo' ? 'mias' : n.espacio)) tab = 'todo';
+  pinta(); avisa();
+  if (W.inv && NUBE) return NUBE.codigoNota(n).then(ok => { if (ok) { pinta(); muestraCodigo(n); } });
+  if (n.cod) return muestraCodigo(n);
+  const pv = n.cuando?.porConfirmar && !esAprox(n.cuando);
+  toast((pv ? 'Previsto: ' : 'Guardada: ') + fechaLarga(n.cuando), pv ? 'Confirmar' : 'Editar', () => { if (!pv) return editaNota(n); n.cuando.porConfirmar = false; guarda(); pinta(); });
+}
+$('add').onclick = nueva;
+// al cerrar con el dedo o el mouse no se queda el marco en la nota
+let conTecla = false;
+addEventListener('keydown', () => conTecla = true, true);
+addEventListener('pointerdown', () => conTecla = false, true);
+$('dlg').addEventListener('close', () => { if (!conTecla) document.activeElement?.blur(); });
+$('barra').innerHTML = buscador('<input id="q" type="search" placeholder="Buscar nota" aria-label="Buscar nota" autocomplete="off" enterkeyhint="search">') + '<select id="filtro" aria-label="Qué notas ver"></select>';
+$('q').oninput = () => { q = $('q').value; pinta(); };
+$('filtro').onchange = () => { tab = $('filtro').value; pinta(); };
+document.querySelector('.wrap').addEventListener('click', e => {
+  const el = e.target.closest('.n'); if (!el) return;
+  const n = S.notas.find(x => x.id === el.dataset.id);
+  if (e.target.closest('.mk')) {
+    n.hecho = !n.hecho; guarda(); pinta();
+    if (n.hecho) toast('Hecha: ' + n.titulo, 'Deshacer', () => { n.hecho = false; guarda(); pinta(); });
+    return;
+  }
+  const c = n.cuando;
+  if (!e.target.closest('.k') || n.hecho || !c || esAprox(c)) return editaNota(n);
+  const antes = c.porConfirmar; c.porConfirmar = !antes; guarda(); pinta();
+  toast((antes ? 'Confirmada: ' : 'Previsto: ') + n.titulo, 'Deshacer', () => { c.porConfirmar = antes; guarda(); pinta(); });
+});
+document.querySelector('.wrap').addEventListener('keydown', e => { if (['Enter',' '].includes(e.key) && e.target.classList.contains('b')) { e.preventDefault(); e.target.click(); } });
+if (PRUEBA) $('yo').onchange = () => { S.yo = $('yo').value; tab = 'todo'; guarda(); pinta(); avisa(); };
+$('ajustes').onclick = grupos;
+function arranca() {
+  pinta(); avisa(); setInterval(avisa, 20000);
+  let dia = iso(hoyD()); setInterval(() => { if (iso(hoyD()) !== dia) { dia = iso(hoyD()); pinta(); } }, 30000);
+}
+if (PRUEBA) arranca();
+</script></body></html>
